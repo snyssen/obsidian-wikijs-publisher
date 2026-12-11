@@ -22,7 +22,7 @@ jobs:
       # to match manifest.json's version) and manifest.json bumped along with package.json.
       - id: rp
         if: github.event_name != 'pull_request' && github.ref_name == 'master'
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
       - name: Check Nix flake inputs
         uses: DeterminateSystems/flake-checker-action@5b2d34ccdd3612df34a20066f6170a6480746220 # main
       - name: Install Nix
