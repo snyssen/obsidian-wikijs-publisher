@@ -24,7 +24,7 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref_name == 'master'
         uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
       - name: Check Nix flake inputs
-        uses: DeterminateSystems/flake-checker-action@5b2d34ccdd3612df34a20066f6170a6480746220 # main
+        uses: DeterminateSystems/flake-checker-action@11d17c5aa8be3ef10441e80f7b1e654882326191 # main
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
       - name: Set up Nix cache
