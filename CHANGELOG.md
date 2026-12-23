@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/snyssen/obsidian-wikijs-publisher/compare/0.3.1...0.4.0) (2026-12-23)
+
+
+### Features
+
+* keep automatic push settings on each device ([f17bbed](https://github.com/snyssen/obsidian-wikijs-publisher/commit/f17bbedcef4e247cac5b823659ae25b4174fdae0))
+
 ## [0.3.1](https://github.com/snyssen/obsidian-wikijs-publisher/compare/0.3.0...0.3.1) (2026-11-29)
 
 
