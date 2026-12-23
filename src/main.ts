@@ -1,5 +1,6 @@
 import { Plugin, TFile, TFolder, Vault } from 'obsidian';
 import { registerCommands } from './commands';
+import { DEVICE_SETTING_KEYS, mergeDeviceSettings, splitDeviceSettings } from './device-settings';
 import { AutoPusher } from './publish/auto-push';
 import { DestinationFollower } from './publish/follow-moves';
 import { PushRegistry } from './publish/registry';
@@ -50,15 +51,29 @@ export default class WikiJsPublisherPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign(
-			{},
-			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<WikiJsPublisherSettings>,
+		const data = ((await this.loadData()) ?? {}) as Partial<WikiJsPublisherSettings>;
+		const { settings, migrate } = mergeDeviceSettings(DEFAULT_SETTINGS, data, (key) =>
+			this.app.loadLocalStorage(this.deviceKey(key)),
 		);
+		this.settings = settings;
+		// Moves device settings saved by an earlier version out of data.json
+		if (migrate) await this.saveSettings();
 	}
 
 	async saveSettings() {
-		await this.saveData(this.settings);
+		const { shared } = splitDeviceSettings(this.settings);
+		this.saveDeviceSettings();
+		await this.saveData(shared);
+	}
+
+	/** Saves only the settings kept on this device (not synced), such as the automatic push queue. */
+	saveDeviceSettings() {
+		const { device } = splitDeviceSettings(this.settings);
+		for (const key of DEVICE_SETTING_KEYS) this.app.saveLocalStorage(this.deviceKey(key), device[key] ?? null);
+	}
+
+	private deviceKey(key: string): string {
+		return `${this.manifest.id}:${key}`;
 	}
 
 	getWikiConfig(): WikiConfig {

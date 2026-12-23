@@ -141,6 +141,17 @@ Refined with the user on 2026-11-06. The value of the publishing property (`publ
   4. Turn on **Push automatically**, edit a marked note: pushed after the delay, silently (status bar). Skip a collision: no modal on the next runs, a manual push asks again
   5. Push a new note that a pushed note links to, automatically: the other note's broken-link marker becomes a link
 
+### Device-specific settings
+
+Asked by the user on 2026-12-23 (vaults synced with Syncthing: automatic push wanted on some devices only).
+
+- [x] **Push automatically**, **Delay** and the automatic push queue are kept in Obsidian's vault-specific localStorage (`app.saveLocalStorage`, keys `wikijs-publisher:<setting>`), not in `data.json`, which sync tools copy everywhere (`src/device-settings.ts`, `DEVICE_SETTING_KEYS`). Everything else stays shared; the push registry must stay shared, or devices would see each other's pages as collisions
+- [x] Upgrade: a device without its own values takes the ones still in `data.json`, then the next save moves them out of it. Devices that join later start with the defaults (automatic push off)
+- [x] The queue is saved to localStorage only (no `data.json` write per edit): another device no longer resumes and pushes notes edited elsewhere, and `data.json` changes less often (fewer sync conflicts)
+- [x] The settings tab overrides `setControlValue` so every change goes through `saveSettings` (which splits the settings); heading **Automatic push on this device**
+- [x] Unit tests (`tests/unit/device-settings.test.ts`)
+- [ ] Manual check in the throwaway Obsidian: turn on **Push automatically**, check `data.json` has no `autoPush`/`autoPushDelay`/`autoPushQueue` and the toggle survives a reload; with an older `data.json` holding `autoPush: true`, the setting is kept and removed from the file
+
 ### M7 – Polish & release
 
 - [x] README rewritten for users: features, BRAT and manual installation, setup (API token on each version), usage (push, publishing property, destinations, moves, existing pages, automatic push), conversion table, known limitations, network use and privacy (Obsidian developer policies). Development docs kept below. Screenshots in `docs/images/`

@@ -9,7 +9,7 @@ import { PushItem, pushNotes, PushResult } from './push';
 /**
  * Pushes marked notes automatically after they change. Changes are queued and pushed together once
  * nothing has changed for the configured delay; one run at a time. The queue is saved, so notes changed
- * just before the app was closed or suspended (mobile) are pushed at the next start.
+ * just before the app was closed or suspended (mobile) are pushed at the next start, on the same device.
  */
 export class AutoPusher {
 	private readonly queue: Set<string>;
@@ -40,7 +40,7 @@ export class AutoPusher {
 	onChange(file: TFile): void {
 		if (!this.plugin.settings.autoPush || !markedItem(this.plugin, file)) return;
 		this.queue.add(file.path);
-		void this.saveQueue();
+		this.saveQueue();
 		this.schedule();
 	}
 
@@ -62,7 +62,7 @@ export class AutoPusher {
 		this.running = true;
 		const paths = [...this.queue];
 		this.queue.clear();
-		await this.saveQueue();
+		this.saveQueue();
 		this.setStatus('pushing…');
 
 		try {
@@ -82,7 +82,7 @@ export class AutoPusher {
 		} catch (error) {
 			// The wiki couldn't be reached: put the notes back, and say so once
 			for (const path of paths) this.queue.add(path);
-			await this.saveQueue();
+			this.saveQueue();
 			const message = errorMessage(error);
 			this.setStatus('not connected');
 			if (message !== this.lastError) new Notice(`Automatic push to Wiki.js failed: ${message}`, 10000);
@@ -127,8 +127,9 @@ export class AutoPusher {
 		this.status?.setText(`Wiki.js: ${text}`);
 	}
 
-	private async saveQueue(): Promise<void> {
+	/** Kept on this device only: another device must not push what was edited here. */
+	private saveQueue(): void {
 		this.plugin.settings.autoPushQueue = [...this.queue];
-		await this.plugin.saveSettings();
+		this.plugin.saveDeviceSettings();
 	}
 }

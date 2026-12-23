@@ -17,6 +17,7 @@ export interface WikiJsPublisherSettings {
 	publishProperty: string;
 	/** Update explicit destinations when notes move to another folder. */
 	followMoves: boolean;
+	/** Kept on each device, like autoPushDelay and autoPushQueue (see device-settings.ts). */
 	autoPush: boolean;
 	/** Seconds without changes before an automatic push. */
 	autoPushDelay: number;
@@ -52,6 +53,12 @@ export class WikiJsPublisherSettingTab extends PluginSettingTab {
 		private readonly plugin: WikiJsPublisherPlugin,
 	) {
 		super(app, plugin);
+	}
+
+	// The default would save plugin.settings to data.json as is, device settings included
+	async setControlValue(key: string, value: unknown): Promise<void> {
+		(this.plugin.settings as unknown as Record<string, unknown>)[key] = value;
+		await this.plugin.saveSettings();
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem<SettingKey>[] {
@@ -139,11 +146,11 @@ export class WikiJsPublisherSettingTab extends PluginSettingTab {
 			},
 			{
 				type: 'group',
-				heading: 'Automatic push',
+				heading: 'Automatic push on this device',
 				items: [
 					{
 						name: 'Push automatically',
-						desc: 'Push marked notes to the wiki after they change. Notes set to false are never pushed.',
+						desc: 'Push marked notes to the wiki after they change. Notes set to false are never pushed. These settings apply to this device only, and are not synced with the vault.',
 						control: { type: 'toggle', key: 'autoPush' },
 					},
 					{

@@ -67,7 +67,7 @@ Open **Settings → Wiki.js Publisher**.
 | **Attachment folder** | Wiki folder that images and other files are uploaded to (default `attachments`). |
 | **Publishing property** | Frontmatter property that marks notes for publishing (default `publish-to-wikijs`). See [The publishing property](#the-publishing-property). |
 | **Update destinations when notes move** | Keeps destinations in sync with your folders. See [Moving notes](#moving-notes). |
-| **Push automatically** / **Delay** | See [Automatic push](#automatic-push). |
+| **Push automatically** / **Delay** | See [Automatic push](#automatic-push). Set on each device: not synced with the vault. |
 
 Select **Test connection** to check the setup.
 
@@ -142,6 +142,7 @@ Turn on **Push automatically** to push marked notes after you edit them. Changes
 - If you chose **Skip** for a page already on the wiki, automatic push leaves that note alone afterwards instead of asking again. Push it manually to be asked again.
 - When a note is published for the first time, the published notes that link to it are pushed again, so their links to it start working.
 - If the wiki can't be reached, the notes wait for the next attempt, and the error is shown once. Notes waiting when Obsidian closes are pushed at the next start.
+- **Push automatically** and **Delay** are set on each device, even if you sync your vault with Obsidian Sync, Syncthing or another tool. You can, for example, push automatically from your desktop and only push manually from a phone on a limited connection. A device where you haven't set them yet starts with automatic push off.
 
 ## What gets converted
 
